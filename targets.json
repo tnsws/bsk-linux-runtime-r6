@@ -1,0 +1,38 @@
+{
+  "win-legacy-x86": {
+    "output": "BelSekolahKu-Win7-x86-Setup",
+    "php": "8.2",
+    "arch": "x86",
+    "min": "6.1sp1"
+  },
+  "win-legacy-x64": {
+    "output": "BelSekolahKu-Win7-x64-Setup",
+    "php": "8.2",
+    "arch": "x64",
+    "min": "6.1sp1"
+  },
+  "win-modern-x86": {
+    "output": "BelSekolahKu-Win10-11-x86-Setup",
+    "php": "8.4",
+    "arch": "x86",
+    "min": "10.0"
+  },
+  "win-modern-x64": {
+    "output": "BelSekolahKu-Win10-11-x64-Setup",
+    "php": "8.4",
+    "arch": "x64",
+    "min": "10.0.15063"
+  },
+  "linux-amd64": {
+    "output": "BelSekolahKu-Linux-amd64",
+    "php": "8.2\u20138.4",
+    "arch": "amd64",
+    "min": "Debian 12-compatible ABI"
+  },
+  "linux-arm64": {
+    "output": "BelSekolahKu-Linux-arm64",
+    "php": "8.2\u20138.4",
+    "arch": "arm64",
+    "min": "Debian 12-compatible ABI"
+  }
+}
