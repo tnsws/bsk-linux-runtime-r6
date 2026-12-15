@@ -1,0 +1,53 @@
+name: BelSekolahKu Linux Runtime R6
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  collect:
+    name: Debian 12 ${{ matrix.arch }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    steps:
+      - name: Checkout runtime tools only
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Collect and test runtime in native Debian 12
+        shell: bash
+        env:
+          TARGET_ARCH: ${{ matrix.arch }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$GITHUB_WORKSPACE/output"
+          docker pull "debian:12"
+          IMAGE_ID=$(docker image inspect debian:12 --format '{{.Id}}')
+          docker image inspect debian:12 --format '{{json .RepoDigests}}' > output/debian-image-digest.txt
+          docker run --rm \
+            --platform "linux/$TARGET_ARCH" \
+            --mount "type=bind,source=$GITHUB_WORKSPACE,target=/src,readonly" \
+            --mount "type=bind,source=$GITHUB_WORKSPACE/output,target=/out" \
+            "$IMAGE_ID" /bin/bash /src/run-ci.sh "$TARGET_ARCH" "$(id -u)" "$(id -g)"
+      - name: Upload runtime archive and SHA-256
+        uses: actions/upload-artifact@v4
+        with:
+          name: bsk-runtime-linux-${{ matrix.arch }}-r6
+          path: |
+            output/bsk-runtime-linux-${{ matrix.arch }}-r6.tar.gz
+            output/bsk-runtime-linux-${{ matrix.arch }}-r6.tar.gz.sha256
+            output/build-${{ matrix.arch }}.txt
+            output/debian-image-digest.txt
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
